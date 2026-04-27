@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="it" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bakour Trucks — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --black:#0D0D0D;--steel:#1A1E26;--steel-mid:#252B36;--steel-light:#2e3545;
+  --accent:#E8420A;--accent-dark:#B83108;--white:#F5F3EF;--muted:#8A8F9A;
+  --border:rgba(255,255,255,0.08);--success:#22c55e;--danger:#ef4444;--warning:#f59e0b;
+  --font-head:'Barlow Condensed',sans-serif;--font-body:'Barlow',sans-serif;
+}
+body{background:var(--black);color:var(--white);font-family:var(--font-body);min-height:100vh}
+body.rtl{direction:rtl}
+
+/* LOGIN */
+#login-screen{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:var(--black);
+  background-image:repeating-linear-gradient(0deg,transparent,transparent 60px,rgba(255,255,255,0.015) 60px,rgba(255,255,255,0.015) 61px),
+    repeating-linear-gradient(90deg,transparent,transparent 60px,rgba(255,255,255,0.015) 60px,rgba(255,255,255,0.015) 61px);
+}
+.login-box{
+  background:var(--steel);border:1px solid var(--border);padding:3rem 2.5rem;
+  width:100%;max-width:420px;border-radius:6px;
+}
+.login-logo{font-family:var(--font-head);font-weight:900;font-size:1.8rem;color:var(--white);margin-bottom:0.3rem}
+.login-logo span{color:var(--accent)}
+.login-sub{font-size:0.85rem;color:var(--muted);margin-bottom:2rem}
+.field{display:flex;flex-direction:column;gap:0.4rem;margin-bottom:1.2rem}
+.field label{font-size:0.75rem;font-weight:600;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted)}
+.field input{
+  background:var(--steel-mid);border:1px solid var(--border);color:var(--white);
+  font-family:var(--font-body);font-size:0.95rem;padding:0.75rem 1rem;border-radius:4px;
+  outline:none;transition:border-color 0.2s
+}
+.field input:focus{border-color:var(--accent)}
+.field input::placeholder{color:#4a4f5a}
+.btn{
+  width:100%;background:var(--accent);color:var(--white);font-family:var(--font-head);
+  font-weight:700;font-size:1rem;letter-spacing:0.1em;text-transform:uppercase;
+  padding:0.85rem;border:none;border-radius:4px;cursor:pointer;transition:background 0.2s
+}
+.btn:hover{background:var(--accent-dark)}
+.btn.outline{background:transparent;border:1px solid var(--border);color:var(--white)}
+.btn.outline:hover{border-color:rgba(255,255,255,0.3);background:var(--steel-mid)}
+.btn.danger{background:#7f1d1d;color:#fca5a5}
+.btn.danger:hover{background:#991b1b}
+.btn.success{background:#14532d;color:#86efac}
+.btn.success:hover{background:#166534}
+.btn.sm{padding:0.45rem 1rem;font-size:0.85rem;width:auto}
+.error-msg{color:#f87171;font-size:0.8rem;margin-top:0.5rem;display:none}
+
+/* LANG SWITCHER */
+.lang-switcher{display:flex;gap:0.5rem;margin-bottom:1.5rem}
+.lang-btn{
+  background:var(--steel-mid);border:1px solid var(--border);color:var(--muted);
+  font-family:var(--font-head);font-weight:600;font-size:0.85rem;letter-spacing:0.08em;
+  padding:0.35rem 0.8rem;border-radius:3px;cursor:pointer;transition:all 0.2s
+}
+.lang-btn.active{background:var(--accent);border-color:var(--accent);color:var(--white)}
+
+/* DASHBOARD */
+#dashboard{display:none;min-height:100vh}
+
+/* SIDEBAR */
+.layout{display:flex;min-height:100vh}
+.sidebar{
+  width:240px;min-width:240px;background:var(--steel);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;padding:1.5rem 0;position:sticky;top:0;height:100vh
+}
+.sidebar-logo{font-family:var(--font-head);font-weight:900;font-size:1.4rem;color:var(--white);padding:0 1.5rem;margin-bottom:2rem}
+.sidebar-logo span{color:var(--accent)}
+.nav-item{
+  display:flex;align-items:center;gap:0.75rem;padding:0.75rem 1.5rem;
+  color:var(--muted);font-size:0.9rem;font-weight:500;cursor:pointer;
+  transition:all 0.2s;border-left:3px solid transparent
+}
+.nav-item:hover{color:var(--white);background:var(--steel-mid)}
+.nav-item.active{color:var(--white);background:var(--steel-mid);border-left-color:var(--accent)}
+.nav-item svg{width:18px;height:18px;flex-shrink:0}
+.sidebar-spacer{flex:1}
+.sidebar-user{
+  padding:1rem 1.5rem;border-top:1px solid var(--border);
+  display:flex;align-items:center;gap:0.75rem
+}
+.user-avatar{
+  width:36px;height:36px;border-radius:50%;background:var(--accent);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-head);font-weight:700;font-size:0.9rem;flex-shrink:0
+}
+.user-name{font-size:0.85rem;font-weight:600;color:var(--white)}
+.user-role{font-size:0.72rem;color:var(--muted)}
+.logout-btn{
+  margin-left:auto;background:none;border:none;color:var(--muted);cursor:pointer;
+  padding:4px;border-radius:3px;transition:color 0.2s
+}
+.logout-btn:hover{color:var(--danger)}
+
+/* MAIN */
+.main{flex:1;padding:2.5rem;overflow-y:auto}
+.page{display:none}
+.page.active{display:block}
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:1rem}
+.page-title{font-family:var(--font-head);font-size:2rem;font-weight:900;text-transform:uppercase}
+.page-sub{font-size:0.85rem;color:var(--muted);margin-top:0.2rem}
+
+/* STATS CARDS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;margin-bottom:2.5rem}
+.stat-card{background:var(--steel);border:1px solid var(--border);border-radius:6px;padding:1.2rem 1.5rem}
+.stat-num{font-family:var(--font-head);font-size:2.2rem;font-weight:900;color:var(--white);line-height:1}
+.stat-num span{color:var(--accent)}
+.stat-label{font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-top:0.3rem}
+
+/* TRUCKS TABLE */
+.table-wrap{background:var(--steel);border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.table-toolbar{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;border-bottom:1px solid var(--border);gap:1rem;flex-wrap:wrap}
+.search-input{
+  background:var(--steel-mid);border:1px solid var(--border);color:var(--white);
+  font-family:var(--font-body);font-size:0.9rem;padding:0.5rem 1rem;border-radius:4px;
+  outline:none;width:220px;transition:border-color 0.2s
+}
+.search-input:focus{border-color:var(--accent)}
+.search-input::placeholder{color:#4a4f5a}
+table{width:100%;border-collapse:collapse}
+th{font-family:var(--font-head);font-size:0.75rem;font-weight:600;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);padding:0.75rem 1.5rem;text-align:left;border-bottom:1px solid var(--border)}
+td{padding:0.85rem 1.5rem;border-bottom:1px solid var(--border);font-size:0.9rem;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--steel-mid)}
+.badge{display:inline-block;font-size:0.72rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;padding:0.25rem 0.6rem;border-radius:3px}
+.badge.active{background:rgba(34,197,94,0.15);color:#86efac}
+.badge.sold{background:rgba(239,68,68,0.15);color:#fca5a5}
+.badge.reserved{background:rgba(245,158,11,0.15);color:#fde68a}
+.action-btns{display:flex;gap:0.5rem}
+.icon-btn{
+  background:var(--steel-mid);border:1px solid var(--border);color:var(--muted);
+  width:32px;height:32px;border-radius:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s
+}
+.icon-btn:hover{color:var(--white);border-color:rgba(255,255,255,0.2)}
+.icon-btn.del:hover{color:#f87171;border-color:#7f1d1d;background:rgba(127,29,29,0.3)}
+.icon-btn svg{width:15px;height:15px}
+.empty-state{text-align:center;padding:4rem 2rem;color:var(--muted)}
+.empty-icon{font-size:3rem;margin-bottom:1rem;opacity:0.4}
+
+/* MODAL */
+.modal-overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);
+  z-index:1000;align-items:center;justify-content:center;padding:1rem
+}
+.modal-overlay.open{display:flex}
+.modal{
+  background:var(--steel);border:1px solid var(--border);border-radius:8px;
+  width:100%;max-width:580px;max-height:90vh;overflow-y:auto
+}
+.modal-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.5rem 2rem;border-bottom:1px solid var(--border)
+}
+.modal-title{font-family:var(--font-head);font-size:1.3rem;font-weight:700;text-transform:uppercase}
+.modal-close{background:none;border:none;color:var(--muted);cursor:pointer;font-size:1.4rem;line-height:1;transition:color 0.2s}
+.modal-close:hover{color:var(--white)}
+.modal-body{padding:2rem}
+.modal-footer{padding:1.2rem 2rem;border-top:1px solid var(--border);display:flex;gap:0.75rem;justify-content:flex-end}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.form-grid .full{grid-column:1/-1}
+select{
+  background:var(--steel-mid);border:1px solid var(--border);color:var(--white);
+  font-family:var(--font-body);font-size:0.95rem;padding:0.75rem 1rem;border-radius:4px;
+  outline:none;width:100%;transition:border-color 0.2s;-webkit-appearance:none
+}
+select:focus{border-color:var(--accent)}
+select option{background:var(--steel-mid)}
+textarea{
+  background:var(--steel-mid);border:1px solid var(--border);color:var(--white);
+  font-family:var(--font-body);font-size:0.95rem;padding:0.75rem 1rem;border-radius:4px;
+  outline:none;width:100%;resize:vertical;min-height:90px;transition:border-color 0.2s
+}
+textarea:focus{border-color:var(--accent)}
+textarea::placeholder{color:#4a4f5a}
+
+/* PHOTO UPLOAD */
+.photo-upload{
+  border:2px dashed var(--border);border-radius:6px;padding:2rem;text-align:center;
+  cursor:pointer;transition:border-color 0.2s;position:relative
+}
+.photo-upload:hover{border-color:var(--accent)}
+.photo-upload input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.photo-upload-icon{font-size:2rem;opacity:0.5;margin-bottom:0.5rem}
+.photo-upload p{font-size:0.85rem;color:var(--muted)}
+.photo-preview{display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.75rem}
+.photo-thumb{
+  width:70px;height:70px;border-radius:4px;object-fit:cover;
+  border:1px solid var(--border);position:relative
+}
+.photo-thumb-wrap{position:relative;display:inline-block}
+.photo-remove{
+  position:absolute;top:-6px;right:-6px;background:var(--danger);border:none;color:#fff;
+  width:18px;height:18px;border-radius:50%;cursor:pointer;font-size:0.7rem;
+  display:flex;align-items:center;justify-content:center
+}
+
+/* USERS PAGE */
+.users-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem;margin-top:1.5rem}
+.user-card{background:var(--steel);border:1px solid var(--border);border-radius:6px;padding:1.5rem}
+.user-card-top{display:flex;align-items:center;gap:1rem;margin-bottom:1rem}
+.user-card-avatar{
+  width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-head);font-weight:700;font-size:1.1rem;flex-shrink:0
+}
+.user-card-name{font-weight:600;font-size:1rem;color:var(--white)}
+.user-card-email{font-size:0.8rem;color:var(--muted)}
+.user-card-role{display:inline-block;font-size:0.72rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;padding:0.2rem 0.6rem;border-radius:3px;margin-bottom:1rem}
+.role-owner{background:rgba(232,66,10,0.15);color:#fdba74}
+.role-editor{background:rgba(56,189,248,0.15);color:#7dd3fc}
+.user-card-actions{display:flex;gap:0.5rem}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:2rem;right:2rem;background:var(--steel);border:1px solid var(--border);
+  border-left:3px solid var(--success);color:var(--white);padding:0.9rem 1.4rem;
+  border-radius:6px;font-size:0.9rem;z-index:2000;opacity:0;transform:translateY(10px);
+  transition:all 0.3s;pointer-events:none
+}
+.toast.show{opacity:1;transform:none}
+.toast.error{border-left-color:var(--danger)}
+
+/* CONFIRM */
+.confirm-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:1500;align-items:center;justify-content:center}
+.confirm-overlay.open{display:flex}
+.confirm-box{background:var(--steel);border:1px solid var(--border);border-radius:8px;padding:2rem;max-width:380px;width:90%;text-align:center}
+.confirm-box h3{font-family:var(--font-head);font-size:1.3rem;font-weight:700;margin-bottom:0.75rem}
+.confirm-box p{font-size:0.9rem;color:var(--muted);margin-bottom:1.5rem;line-height:1.5}
+.confirm-btns{display:flex;gap:0.75rem;justify-content:center}
+
+@media(max-width:768px){
+  .sidebar{display:none}
+  .form-grid{grid-template-columns:1fr}
+  .stats-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="lang-switcher">
+      <button class="lang-btn active" onclick="setLang('it')">IT</button>
+      <button class="lang-btn" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" onclick="setLang('ar')">AR</button>
+    </div>
+    <div class="login-logo">BAKOUR<span>.</span>TRUCKS</div>
+    <div class="login-sub" id="login-sub">Pannello di Amministrazione</div>
+    <div class="field">
+      <label id="lbl-email">Email</label>
+      <input type="email" id="login-email" placeholder="admin@bakourtrucks.it">
+    </div>
+    <div class="field">
+      <label id="lbl-pass">Password</label>
+      <input type="password" id="login-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="error-msg" id="login-error">Email o password errati</div>
+    <br>
+    <button class="btn" onclick="doLogin()" id="btn-login">Accedi</button>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+  <div class="layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">BAKOUR<span>.</span>TRUCKS</div>
+      <nav>
+        <div class="nav-item active" onclick="showPage('trucks')" id="nav-trucks">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="12" width="22" height="8" rx="1"/><path d="M1 12V9l4-5h10l4 5v3"/><circle cx="6" cy="20" r="2"/><circle cx="18" cy="20" r="2"/></svg>
+          <span id="nav-label-trucks">Camion</span>
+        </div>
+        <div class="nav-item" onclick="showPage('users')" id="nav-users">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span id="nav-label-users">Utenti</span>
+        </div>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-user">
+        <div class="user-avatar" id="sidebar-avatar">A</div>
+        <div>
+          <div class="user-name" id="sidebar-name">Admin</div>
+          <div class="user-role" id="sidebar-role">Proprietario</div>
+        </div>
+        <button class="logout-btn" onclick="doLogout()" title="Logout">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+
+      <!-- TRUCKS PAGE -->
+      <div class="page active" id="page-trucks">
+        <div class="page-header">
+          <div>
+            <div class="page-title" id="title-trucks">Gestione Camion</div>
+            <div class="page-sub" id="sub-trucks">Aggiungi, modifica e gestisci i tuoi veicoli</div>
+          </div>
+          <button class="btn sm" onclick="openAddTruck()" id="btn-add-truck">+ Aggiungi Camion</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-num" id="stat-total">0</div>
+            <div class="stat-label" id="stat-label-total">Totale Annunci</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" id="stat-active" style="color:var(--success)">0</div>
+            <div class="stat-label" id="stat-label-active">Disponibili</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" id="stat-sold" style="color:var(--danger)">0</div>
+            <div class="stat-label" id="stat-label-sold">Venduti</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" id="stat-reserved" style="color:var(--warning)">0</div>
+            <div class="stat-label" id="stat-label-reserved">Riservati</div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <div class="table-toolbar">
+            <input class="search-input" type="text" id="search-input" placeholder="Cerca camion..." oninput="filterTrucks()">
+            <span id="truck-count-label" style="font-size:0.8rem;color:var(--muted)"></span>
+          </div>
+          <div id="trucks-table-container">
+            <div class="empty-state" id="empty-trucks">
+              <div class="empty-icon">🚛</div>
+              <div id="empty-trucks-msg">Nessun camion ancora. Clicca "+ Aggiungi" per iniziare.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- USERS PAGE -->
+      <div class="page" id="page-users">
+        <div class="page-header">
+          <div>
+            <div class="page-title" id="title-users">Gestione Utenti</div>
+            <div class="page-sub" id="sub-users">Aggiungi collaboratori al pannello admin</div>
+          </div>
+          <button class="btn sm" onclick="openAddUser()" id="btn-add-user">+ Aggiungi Utente</button>
+        </div>
+        <div class="users-grid" id="users-grid"></div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- MODAL CAMION -->
+<div class="modal-overlay" id="truck-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="truck-modal-title">Aggiungi Camion</div>
+      <button class="modal-close" onclick="closeModal('truck-modal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field full">
+          <label id="lbl-brand">Marca e Modello</label>
+          <input type="text" id="truck-brand" placeholder="es. Scania R450">
+        </div>
+        <div class="field">
+          <label id="lbl-year">Anno</label>
+          <input type="number" id="truck-year" placeholder="2019">
+        </div>
+        <div class="field">
+          <label id="lbl-km">Chilometri</label>
+          <input type="number" id="truck-km" placeholder="350000">
+        </div>
+        <div class="field">
+          <label id="lbl-price">Prezzo (€)</label>
+          <input type="text" id="truck-price" placeholder="45.000 o Su richiesta">
+        </div>
+        <div class="field">
+          <label id="lbl-status">Stato</label>
+          <select id="truck-status">
+            <option value="active" id="opt-active">Disponibile</option>
+            <option value="reserved" id="opt-reserved">Riservato</option>
+            <option value="sold" id="opt-sold">Venduto</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label id="lbl-desc">Descrizione</label>
+          <textarea id="truck-desc" placeholder="Descrivi il camion..."></textarea>
+        </div>
+        <div class="field full">
+          <label id="lbl-photos">Foto</label>
+          <div class="photo-upload" id="photo-drop">
+            <input type="file" accept="image/*" multiple onchange="handlePhotos(this)">
+            <div class="photo-upload-icon">📷</div>
+            <p id="photo-hint">Clicca o trascina le foto qui</p>
+          </div>
+          <div class="photo-preview" id="photo-preview"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn outline sm" onclick="closeModal('truck-modal')" id="btn-cancel">Annulla</button>
+      <button class="btn sm" onclick="saveTruck()" id="btn-save">Salva</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL UTENTE -->
+<div class="modal-overlay" id="user-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="user-modal-title">Aggiungi Utente</div>
+      <button class="modal-close" onclick="closeModal('user-modal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field">
+          <label id="lbl-uname">Nome</label>
+          <input type="text" id="user-name" placeholder="es. Bakour">
+        </div>
+        <div class="field">
+          <label id="lbl-urole">Ruolo</label>
+          <select id="user-role-sel">
+            <option value="editor">Editor</option>
+            <option value="owner">Proprietario</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label id="lbl-uemail">Email</label>
+          <input type="email" id="user-email" placeholder="padre@bakourtrucks.it">
+        </div>
+        <div class="field full">
+          <label id="lbl-upass">Password</label>
+          <input type="password" id="user-pass" placeholder="Scegli una password sicura">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn outline sm" onclick="closeModal('user-modal')" id="btn-cancel-u">Annulla</button>
+      <button class="btn sm" onclick="saveUser()" id="btn-save-u">Salva Utente</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM -->
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <h3 id="confirm-title">Sei sicuro?</h3>
+    <p id="confirm-msg">Questa azione non può essere annullata.</p>
+    <div class="confirm-btns">
+      <button class="btn outline sm" onclick="closeConfirm()">Annulla</button>
+      <button class="btn danger sm" id="confirm-yes">Elimina</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let currentLang = 'it';
+let currentUser = null;
+let editingTruckId = null;
+let pendingPhotos = [];
+
+// Demo users (stored in memory — in production use a real backend)
+let users = [
+  {id:'u1', name:'Admin (Tu)', email:'admin@bakourtrucks.it', pass:'admin123', role:'owner', color:'var(--accent)'}
+];
+
+let trucks = [];
+let truckIdCounter = 1;
+
+// ─── TRANSLATIONS ─────────────────────────────────────────────────────────────
+const T = {
+  it:{
+    loginSub:'Pannello di Amministrazione',lblEmail:'Email',lblPass:'Password',
+    btnLogin:'Accedi',loginError:'Email o password errati',
+    navTrucks:'Camion',navUsers:'Utenti',
+    titleTrucks:'Gestione Camion',subTrucks:'Aggiungi, modifica e gestisci i tuoi veicoli',
+    btnAdd:'+ Aggiungi Camion',statTotal:'Totale Annunci',statActive:'Disponibili',
+    statSold:'Venduti',statReserved:'Riservati',
+    titleUsers:'Gestione Utenti',subUsers:'Aggiungi collaboratori al pannello admin',
+    btnAddUser:'+ Aggiungi Utente',
+    lblBrand:'Marca e Modello',lblYear:'Anno',lblKm:'Chilometri',lblPrice:'Prezzo (€)',
+    lblStatus:'Stato',lblDesc:'Descrizione',lblPhotos:'Foto',photoHint:'Clicca o trascina le foto qui',
+    optActive:'Disponibile',optReserved:'Riservato',optSold:'Venduto',
+    btnCancel:'Annulla',btnSave:'Salva',
+    lblUname:'Nome',lblUrole:'Ruolo',lblUemail:'Email',lblUpass:'Password',
+    btnSaveUser:'Salva Utente',
+    addTruckTitle:'Aggiungi Camion',editTruckTitle:'Modifica Camion',
+    addUserTitle:'Aggiungi Utente',
+    emptyMsg:'Nessun camion ancora. Clicca "+ Aggiungi" per iniziare.',
+    confirmTitle:'Sei sicuro?',confirmMsg:'Questa azione non può essere annullata.',
+    confirmYes:'Elimina',
+    toastTruckSaved:'Camion salvato!',toastTruckDeleted:'Camion eliminato.',
+    toastUserSaved:'Utente aggiunto!',toastUserDeleted:'Utente rimosso.',
+    roleOwner:'Proprietario',roleEditor:'Editor',
+    sidebarRole:'Proprietario',colBrand:'Veicolo',colYear:'Anno',colKm:'Km',
+    colPrice:'Prezzo',colStatus:'Stato',colActions:'Azioni',searchPh:'Cerca camion...',
+    userModalTitle:'Aggiungi Utente',truckCount:n=>`${n} annunci trovati`
+  },
+  en:{
+    loginSub:'Administration Panel',lblEmail:'Email',lblPass:'Password',
+    btnLogin:'Sign In',loginError:'Wrong email or password',
+    navTrucks:'Trucks',navUsers:'Users',
+    titleTrucks:'Truck Management',subTrucks:'Add, edit and manage your vehicles',
+    btnAdd:'+ Add Truck',statTotal:'Total Listings',statActive:'Available',
+    statSold:'Sold',statReserved:'Reserved',
+    titleUsers:'User Management',subUsers:'Add collaborators to the admin panel',
+    btnAddUser:'+ Add User',
+    lblBrand:'Make & Model',lblYear:'Year',lblKm:'Kilometers',lblPrice:'Price (€)',
+    lblStatus:'Status',lblDesc:'Description',lblPhotos:'Photos',photoHint:'Click or drag photos here',
+    optActive:'Available',optReserved:'Reserved',optSold:'Sold',
+    btnCancel:'Cancel',btnSave:'Save',
+    lblUname:'Name',lblUrole:'Role',lblUemail:'Email',lblUpass:'Password',
+    btnSaveUser:'Save User',
+    addTruckTitle:'Add Truck',editTruckTitle:'Edit Truck',
+    addUserTitle:'Add User',
+    emptyMsg:'No trucks yet. Click "+ Add" to start.',
+    confirmTitle:'Are you sure?',confirmMsg:'This action cannot be undone.',
+    confirmYes:'Delete',
+    toastTruckSaved:'Truck saved!',toastTruckDeleted:'Truck deleted.',
+    toastUserSaved:'User added!',toastUserDeleted:'User removed.',
+    roleOwner:'Owner',roleEditor:'Editor',
+    sidebarRole:'Owner',colBrand:'Vehicle',colYear:'Year',colKm:'Km',
+    colPrice:'Price',colStatus:'Status',colActions:'Actions',searchPh:'Search trucks...',
+    userModalTitle:'Add User',truckCount:n=>`${n} listings found`
+  },
+  ar:{
+    loginSub:'لوحة الإدارة',lblEmail:'البريد الإلكتروني',lblPass:'كلمة المرور',
+    btnLogin:'تسجيل الدخول',loginError:'بريد إلكتروني أو كلمة مرور خاطئة',
+    navTrucks:'الشاحنات',navUsers:'المستخدمون',
+    titleTrucks:'إدارة الشاحنات',subTrucks:'أضف وعدّل وأدر مركباتك',
+    btnAdd:'+ إضافة شاحنة',statTotal:'إجمالي الإعلانات',statActive:'متاح',
+    statSold:'مباع',statReserved:'محجوز',
+    titleUsers:'إدارة المستخدمين',subUsers:'أضف مساعدين للوحة الإدارة',
+    btnAddUser:'+ إضافة مستخدم',
+    lblBrand:'الماركة والطراز',lblYear:'السنة',lblKm:'الكيلومترات',lblPrice:'السعر (€)',
+    lblStatus:'الحالة',lblDesc:'الوصف',lblPhotos:'الصور',photoHint:'انقر أو اسحب الصور هنا',
+    optActive:'متاح',optReserved:'محجوز',optSold:'مباع',
+    btnCancel:'إلغاء',btnSave:'حفظ',
+    lblUname:'الاسم',lblUrole:'الدور',lblUemail:'البريد الإلكتروني',lblUpass:'كلمة المرور',
+    btnSaveUser:'حفظ المستخدم',
+    addTruckTitle:'إضافة شاحنة',editTruckTitle:'تعديل الشاحنة',
+    addUserTitle:'إضافة مستخدم',
+    emptyMsg:'لا توجد شاحنات بعد. انقر على "+ إضافة" للبدء.',
+    confirmTitle:'هل أنت متأكد؟',confirmMsg:'لا يمكن التراجع عن هذا الإجراء.',
+    confirmYes:'حذف',
+    toastTruckSaved:'تم حفظ الشاحنة!',toastTruckDeleted:'تم حذف الشاحنة.',
+    toastUserSaved:'تم إضافة المستخدم!',toastUserDeleted:'تم حذف المستخدم.',
+    roleOwner:'مالك',roleEditor:'محرر',
+    sidebarRole:'مالك',colBrand:'المركبة',colYear:'السنة',colKm:'كم',
+    colPrice:'السعر',colStatus:'الحالة',colActions:'الإجراءات',searchPh:'بحث عن شاحنة...',
+    userModalTitle:'إضافة مستخدم',truckCount:n=>`${n} إعلانات`
+  }
+};
+
+function t(key){ return T[currentLang][key] || T['it'][key] || key; }
+
+function setLang(lang){
+  currentLang = lang;
+  document.documentElement.lang = lang;
+  document.body.classList.toggle('rtl', lang==='ar');
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.textContent.toLowerCase()===lang));
+  applyTranslations();
+}
+
+function applyTranslations(){
+  // login
+  document.getElementById('login-sub').textContent = t('loginSub');
+  document.getElementById('lbl-email').textContent = t('lblEmail');
+  document.getElementById('lbl-pass').textContent = t('lblPass');
+  document.getElementById('btn-login').textContent = t('btnLogin');
+  document.getElementById('login-error').textContent = t('loginError');
+  // nav
+  document.getElementById('nav-label-trucks').textContent = t('navTrucks');
+  document.getElementById('nav-label-users').textContent = t('navUsers');
+  // trucks page
+  document.getElementById('title-trucks').textContent = t('titleTrucks');
+  document.getElementById('sub-trucks').textContent = t('subTrucks');
+  document.getElementById('btn-add-truck').textContent = t('btnAdd');
+  document.getElementById('stat-label-total').textContent = t('statTotal');
+  document.getElementById('stat-label-active').textContent = t('statActive');
+  document.getElementById('stat-label-sold').textContent = t('statSold');
+  document.getElementById('stat-label-reserved').textContent = t('statReserved');
+  // users page
+  document.getElementById('title-users').textContent = t('titleUsers');
+  document.getElementById('sub-users').textContent = t('subUsers');
+  document.getElementById('btn-add-user').textContent = t('btnAddUser');
+  // modal fields
+  document.getElementById('lbl-brand').textContent = t('lblBrand');
+  document.getElementById('lbl-year').textContent = t('lblYear');
+  document.getElementById('lbl-km').textContent = t('lblKm');
+  document.getElementById('lbl-price').textContent = t('lblPrice');
+  document.getElementById('lbl-status').textContent = t('lblStatus');
+  document.getElementById('lbl-desc').textContent = t('lblDesc');
+  document.getElementById('lbl-photos').textContent = t('lblPhotos');
+  document.getElementById('photo-hint').textContent = t('photoHint');
+  document.getElementById('opt-active').textContent = t('optActive');
+  document.getElementById('opt-reserved').textContent = t('optReserved');
+  document.getElementById('opt-sold').textContent = t('optSold');
+  document.getElementById('btn-cancel').textContent = t('btnCancel');
+  document.getElementById('btn-save').textContent = t('btnSave');
+  document.getElementById('lbl-uname').textContent = t('lblUname');
+  document.getElementById('lbl-urole').textContent = t('lblUrole');
+  document.getElementById('lbl-uemail').textContent = t('lblUemail');
+  document.getElementById('lbl-upass').textContent = t('lblUpass');
+  document.getElementById('btn-cancel-u').textContent = t('btnCancel');
+  document.getElementById('btn-save-u').textContent = t('btnSaveUser');
+  document.getElementById('search-input').placeholder = t('searchPh');
+  document.getElementById('empty-trucks-msg').textContent = t('emptyMsg');
+  document.getElementById('confirm-title').textContent = t('confirmTitle');
+  document.getElementById('confirm-msg').textContent = t('confirmMsg');
+  document.getElementById('confirm-yes').textContent = t('confirmYes');
+  if(currentUser) document.getElementById('sidebar-role').textContent = currentUser.role==='owner'?t('roleOwner'):t('roleEditor');
+  renderTrucks();
+  renderUsers();
+}
+
+// ─── AUTH ─────────────────────────────────────────────────────────────────────
+function doLogin(){
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  const user = users.find(u => u.email===email && u.pass===pass);
+  if(!user){
+    document.getElementById('login-error').style.display='block';
+    return;
+  }
+  document.getElementById('login-error').style.display='none';
+  currentUser = user;
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('dashboard').style.display='block';
+  document.getElementById('sidebar-avatar').textContent = user.name[0].toUpperCase();
+  document.getElementById('sidebar-avatar').style.background = user.color||'var(--accent)';
+  document.getElementById('sidebar-name').textContent = user.name;
+  document.getElementById('sidebar-role').textContent = user.role==='owner'?t('roleOwner'):t('roleEditor');
+  renderTrucks();
+  renderUsers();
+}
+
+function doLogout(){
+  currentUser = null;
+  document.getElementById('dashboard').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('login-email').value='';
+  document.getElementById('login-pass').value='';
+}
+
+// ─── NAVIGATION ───────────────────────────────────────────────────────────────
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.getElementById('nav-'+name).classList.add('active');
+}
+
+// ─── TRUCKS ──────────────────────────────────────────────────────────────────
+function openAddTruck(){
+  editingTruckId = null;
+  pendingPhotos = [];
+  document.getElementById('truck-modal-title').textContent = t('addTruckTitle');
+  document.getElementById('truck-brand').value='';
+  document.getElementById('truck-year').value='';
+  document.getElementById('truck-km').value='';
+  document.getElementById('truck-price').value='';
+  document.getElementById('truck-status').value='active';
+  document.getElementById('truck-desc').value='';
+  document.getElementById('photo-preview').innerHTML='';
+  openModal('truck-modal');
+}
+
+function openEditTruck(id){
+  const truck = trucks.find(t=>t.id===id);
+  if(!truck) return;
+  editingTruckId = id;
+  pendingPhotos = [...(truck.photos||[])];
+  document.getElementById('truck-modal-title').textContent = t('editTruckTitle');
+  document.getElementById('truck-brand').value = truck.brand;
+  document.getElementById('truck-year').value = truck.year;
+  document.getElementById('truck-km').value = truck.km;
+  document.getElementById('truck-price').value = truck.price;
+  document.getElementById('truck-status').value = truck.status;
+  document.getElementById('truck-desc').value = truck.desc;
+  renderPhotoPreviews();
+  openModal('truck-modal');
+}
+
+function saveTruck(){
+  const brand = document.getElementById('truck-brand').value.trim();
+  const year = document.getElementById('truck-year').value.trim();
+  const km = document.getElementById('truck-km').value.trim();
+  const price = document.getElementById('truck-price').value.trim();
+  const status = document.getElementById('truck-status').value;
+  const desc = document.getElementById('truck-desc').value.trim();
+  if(!brand){ showToast('Inserisci marca e modello', true); return; }
+  if(editingTruckId){
+    const truck = trucks.find(t=>t.id===editingTruckId);
+    Object.assign(truck, {brand,year,km,price,status,desc,photos:[...pendingPhotos]});
+  } else {
+    trucks.push({id:'t'+(truckIdCounter++), brand, year, km, price, status, desc, photos:[...pendingPhotos], createdAt: new Date().toLocaleDateString('it-IT')});
+  }
+  closeModal('truck-modal');
+  renderTrucks();
+  showToast(t('toastTruckSaved'));
+}
+
+let confirmCallback = null;
+function deleteTruck(id){
+  showConfirm(()=>{
+    trucks = trucks.filter(t=>t.id!==id);
+    renderTrucks();
+    showToast(t('toastTruckDeleted'));
+  });
+}
+
+function filterTrucks(){
+  renderTrucks(document.getElementById('search-input').value.toLowerCase());
+}
+
+function renderTrucks(filter=''){
+  const filtered = trucks.filter(tr =>
+    tr.brand.toLowerCase().includes(filter) ||
+    (tr.year+'').includes(filter) ||
+    tr.price.toLowerCase().includes(filter)
+  );
+  // stats
+  document.getElementById('stat-total').textContent = trucks.length;
+  document.getElementById('stat-active').textContent = trucks.filter(t=>t.status==='active').length;
+  document.getElementById('stat-sold').textContent = trucks.filter(t=>t.status==='sold').length;
+  document.getElementById('stat-reserved').textContent = trucks.filter(t=>t.status==='reserved').length;
+  document.getElementById('truck-count-label').textContent = filter ? t('truckCount')(filtered.length) : '';
+
+  const container = document.getElementById('trucks-table-container');
+  const empty = document.getElementById('empty-trucks');
+  if(filtered.length===0){
+    container.innerHTML='';
+    empty.style.display='block';
+    container.appendChild(empty);
+    return;
+  }
+  const statusLabel = {active:t('optActive'), reserved:t('optReserved'), sold:t('optSold')};
+  container.innerHTML = `
+    <table>
+      <thead><tr>
+        <th>${t('colBrand')}</th>
+        <th>${t('colYear')}</th>
+        <th>${t('colKm')}</th>
+        <th>${t('colPrice')}</th>
+        <th>${t('colStatus')}</th>
+        <th>${t('colActions')}</th>
+      </tr></thead>
+      <tbody>
+        ${filtered.map(tr=>`
+          <tr>
+            <td><strong style="color:var(--white)">${tr.brand}</strong><br><span style="font-size:0.78rem;color:var(--muted)">${tr.createdAt||''}</span></td>
+            <td>${tr.year||'—'}</td>
+            <td>${tr.km ? Number(tr.km).toLocaleString()+' km' : '—'}</td>
+            <td style="font-weight:600">${tr.price||'—'}</td>
+            <td><span class="badge ${tr.status}">${statusLabel[tr.status]}</span></td>
+            <td>
+              <div class="action-btns">
+                <button class="icon-btn" onclick="openEditTruck('${tr.id}')" title="Modifica">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                </button>
+                <button class="icon-btn del" onclick="deleteTruck('${tr.id}')" title="Elimina">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+                </button>
+              </div>
+            </td>
+          </tr>`).join('')}
+      </tbody>
+    </table>`;
+}
+
+// ─── PHOTOS ──────────────────────────────────────────────────────────────────
+function handlePhotos(input){
+  const files = Array.from(input.files);
+  files.forEach(file=>{
+    const reader = new FileReader();
+    reader.onload = e => {
+      pendingPhotos.push(e.target.result);
+      renderPhotoPreviews();
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderPhotoPreviews(){
+  const preview = document.getElementById('photo-preview');
+  preview.innerHTML = pendingPhotos.map((src,i)=>`
+    <div class="photo-thumb-wrap">
+      <img class="photo-thumb" src="${src}">
+      <button class="photo-remove" onclick="removePhoto(${i})">×</button>
+    </div>`).join('');
+}
+
+function removePhoto(i){
+  pendingPhotos.splice(i,1);
+  renderPhotoPreviews();
+}
+
+// ─── USERS ───────────────────────────────────────────────────────────────────
+const avatarColors = ['var(--accent)','#3b82f6','#22c55e','#a855f7','#f59e0b'];
+
+function openAddUser(){
+  document.getElementById('user-modal-title').textContent = t('addUserTitle');
+  document.getElementById('user-name').value='';
+  document.getElementById('user-email').value='';
+  document.getElementById('user-pass').value='';
+  document.getElementById('user-role-sel').value='editor';
+  openModal('user-modal');
+}
+
+function saveUser(){
+  const name = document.getElementById('user-name').value.trim();
+  const email = document.getElementById('user-email').value.trim();
+  const pass = document.getElementById('user-pass').value;
+  const role = document.getElementById('user-role-sel').value;
+  if(!name||!email||!pass){ showToast('Compila tutti i campi', true); return; }
+  if(users.find(u=>u.email===email)){ showToast('Email già esistente', true); return; }
+  users.push({id:'u'+(Date.now()), name, email, pass, role, color: avatarColors[users.length % avatarColors.length]});
+  closeModal('user-modal');
+  renderUsers();
+  showToast(t('toastUserSaved'));
+}
+
+function deleteUser(id){
+  if(users.find(u=>u.id===id)?.email === currentUser?.email){ showToast('Non puoi eliminare te stesso', true); return; }
+  showConfirm(()=>{
+    users = users.filter(u=>u.id!==id);
+    renderUsers();
+    showToast(t('toastUserDeleted'));
+  });
+}
+
+function renderUsers(){
+  const grid = document.getElementById('users-grid');
+  grid.innerHTML = users.map(u=>`
+    <div class="user-card">
+      <div class="user-card-top">
+        <div class="user-card-avatar" style="background:${u.color||'var(--accent)'}">
+          ${u.name[0].toUpperCase()}
+        </div>
+        <div>
+          <div class="user-card-name">${u.name}</div>
+          <div class="user-card-email">${u.email}</div>
+        </div>
+      </div>
+      <div>
+        <span class="user-card-role ${u.role==='owner'?'role-owner':'role-editor'}">
+          ${u.role==='owner'?t('roleOwner'):t('roleEditor')}
+        </span>
+      </div>
+      <div class="user-card-actions">
+        ${u.email!==currentUser?.email?`
+          <button class="btn danger sm" onclick="deleteUser('${u.id}')">
+            ${t('confirmYes')}
+          </button>`:
+          `<span style="font-size:0.8rem;color:var(--muted)">(${currentLang==='ar'?'أنت':'Tu'})</span>`}
+      </div>
+    </div>`).join('');
+}
+
+// ─── MODAL HELPERS ───────────────────────────────────────────────────────────
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click', e=>{ if(e.target===m) m.classList.remove('open'); });
+});
+
+// ─── CONFIRM ─────────────────────────────────────────────────────────────────
+function showConfirm(cb){
+  confirmCallback = cb;
+  document.getElementById('confirm-overlay').classList.add('open');
+  document.getElementById('confirm-yes').onclick = ()=>{ closeConfirm(); if(confirmCallback) confirmCallback(); };
+}
+function closeConfirm(){ document.getElementById('confirm-overlay').classList.remove('open'); }
+
+// ─── TOAST ───────────────────────────────────────────────────────────────────
+function showToast(msg, isError=false){
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.className = 'toast' + (isError?' error':'') + ' show';
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=>toast.classList.remove('show'), 3000);
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+applyTranslations();
+
+// Add a demo truck to show how it looks
+trucks.push({
+  id:'t0', brand:'Scania R450 Highline', year:'2020', km:'380000',
+  price:'€ 48.000', status:'active', desc:'Ottimo stato, revisione completa.',
+  photos:[], createdAt:'15/04/2024'
+});
+truckIdCounter = 2;
+</script>
+</body>
+</html>
